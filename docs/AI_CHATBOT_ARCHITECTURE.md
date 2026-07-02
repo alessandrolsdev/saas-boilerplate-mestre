@@ -12,7 +12,8 @@ Transformar o SaaS Mestre em uma demonstração profissional de chatbot empresar
 - `app/schemas/ai_chat.py`: contratos Pydantic do endpoint público e painel administrativo.
 - `app/crud/crud_ai_chat.py`: persistência do domínio de IA.
 - `app/services/ai/retrieval.py`: busca textual por organização com PostgreSQL full-text search e fallback SQLite.
-- `app/services/ai/claude_client.py`: integração isolada com `AsyncAnthropic`.
+- `app/services/ai/provider.py`: contrato neutro do provider de IA, exceções e tipos de ferramentas.
+- `app/services/ai/gemini_client.py`: integração isolada com Gemini via SDK oficial `google-genai` e Interactions API.
 - `app/services/ai/tools.py`: `create_lead`, `request_human_support` e `schedule_demo`.
 - `app/services/ai/orchestrator.py`: conversa, recuperação, ferramentas, modo demo local e SSE.
 - `app/api/v1/endpoints/chat.py`: `POST /api/v1/chat/stream`.
@@ -33,15 +34,17 @@ Transformar o SaaS Mestre em uma demonstração profissional de chatbot empresar
 3. Backend valida payload, tamanho e frequência.
 4. Backend cria conversa quando necessário e persiste mensagem do visitante.
 5. Recuperação busca somente seções publicadas da organização correta.
-6. Orquestrador chama Claude quando `ANTHROPIC_API_KEY` e `CLAUDE_MODEL` existem.
+6. Orquestrador chama Gemini quando `AI_PROVIDER=gemini` e `GEMINI_API_KEY` existem.
 7. Ferramentas são executadas apenas no backend.
-8. Mensagem final, fontes e ferramentas são persistidas.
-9. Resposta é transmitida por SSE.
+8. Resultados de ferramentas são devolvidos ao Gemini com `previous_interaction_id` e `function_result`.
+9. Mensagem final, fontes e ferramentas são persistidas.
+10. Resposta é transmitida por SSE.
 
 ## Decisões
 
 - Não foram adicionados embeddings nem banco vetorial nesta fase.
-- O modo demo local responde apenas com trechos recuperados quando Claude não está configurado.
+- O modo demo local responde apenas com trechos recuperados quando `GEMINI_API_KEY` não está configurada.
+- O fallback tenta `GEMINI_FALLBACK_MODEL` uma única vez quando o modelo principal atinge limite de quota ou fica indisponível.
 - `create_lead` exige `consent=true` antes de persistir dados pessoais.
 - `schedule_demo` registra pedido com status `requested`; não confirma agenda.
 

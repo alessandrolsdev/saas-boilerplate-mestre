@@ -7,8 +7,10 @@ os.environ.setdefault("SECRET_KEY", "test-secret")
 os.environ.setdefault("ALGORITHM", "HS256")
 os.environ.setdefault("ACCESS_TOKEN_EXPIRE_MINUTES", "60")
 os.environ.setdefault("DATABASE_URL", "sqlite:///./_test_ai_chat.db")
-os.environ.setdefault("ANTHROPIC_API_KEY", "")
-os.environ.setdefault("CLAUDE_MODEL", "")
+os.environ.setdefault("AI_PROVIDER", "gemini")
+os.environ.setdefault("GEMINI_API_KEY", "")
+os.environ.setdefault("GEMINI_MODEL", "gemini-3.5-flash")
+os.environ.setdefault("GEMINI_FALLBACK_MODEL", "gemini-3.1-flash-lite")
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 

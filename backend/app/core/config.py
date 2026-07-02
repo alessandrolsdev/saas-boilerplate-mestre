@@ -32,8 +32,10 @@ class Settings(BaseSettings):
         "http://localhost:5174",
         "http://localhost:3000",
     ]
-    ANTHROPIC_API_KEY: Optional[str] = None
-    CLAUDE_MODEL: Optional[str] = None
+    AI_PROVIDER: str = "gemini"
+    GEMINI_API_KEY: Optional[str] = None
+    GEMINI_MODEL: str = "gemini-3.5-flash"
+    GEMINI_FALLBACK_MODEL: str = "gemini-3.1-flash-lite"
     CHAT_MESSAGE_MAX_CHARS: int = 2000
     CHAT_RATE_LIMIT_WINDOW_SECONDS: int = 60
     CHAT_RATE_LIMIT_MAX_MESSAGES: int = 20

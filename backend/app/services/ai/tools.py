@@ -1,4 +1,4 @@
-"""Ferramentas client-side que o Claude pode solicitar."""
+"""Ferramentas client-side que o provider de IA pode solicitar."""
 
 from __future__ import annotations
 
@@ -15,11 +15,12 @@ class ToolExecutionError(ValueError):
     """Erro esperado de ferramenta com mensagem segura ao usuário."""
 
 
-CLAUDE_TOOLS = [
+AI_TOOLS = [
     {
+        "type": "function",
         "name": "create_lead",
         "description": "Cria um lead somente após consentimento explícito do visitante.",
-        "input_schema": {
+        "parameters": {
             "type": "object",
             "properties": {
                 "name": {"type": "string"},
@@ -33,9 +34,10 @@ CLAUDE_TOOLS = [
         },
     },
     {
+        "type": "function",
         "name": "request_human_support",
         "description": "Registra uma solicitação de atendimento humano.",
-        "input_schema": {
+        "parameters": {
             "type": "object",
             "properties": {
                 "reason": {"type": "string"},
@@ -45,9 +47,10 @@ CLAUDE_TOOLS = [
         },
     },
     {
+        "type": "function",
         "name": "schedule_demo",
         "description": "Registra pedido de demonstração sem confirmar horário.",
-        "input_schema": {
+        "parameters": {
             "type": "object",
             "properties": {
                 "name": {"type": "string"},

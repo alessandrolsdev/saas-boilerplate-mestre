@@ -36,7 +36,7 @@ Data: 2026-07-02
 ## Correções Aplicadas
 
 - `VITE_API_URL` no frontend.
-- `BACKEND_CORS_ORIGINS`, `ANTHROPIC_API_KEY` e `CLAUDE_MODEL` no backend.
+- `BACKEND_CORS_ORIGINS`, `AI_PROVIDER`, `GEMINI_API_KEY`, `GEMINI_MODEL` e `GEMINI_FALLBACK_MODEL` no backend.
 - `.env.example` para raiz, backend e frontend.
 - Remoção do secret inseguro do Docker Compose.
 - `ProtectedRoute` para dashboards e painel de IA.
@@ -47,4 +47,4 @@ Data: 2026-07-02
 
 - `Base.metadata.create_all` ainda existe no startup para preservar compatibilidade local do projeto original.
 - A autorização administrativa permite acesso a organizações demo quando não há membros cadastrados em `organization_members`.
-- A primeira resposta com Claude faz uma chamada não-streaming quando ferramentas estão disponíveis, para detectar `tool_use`; a resposta ao usuário segue por SSE.
+- A primeira interação com Gemini usa streaming da Interactions API para detectar `function_call`; a resposta ao usuário segue por SSE.

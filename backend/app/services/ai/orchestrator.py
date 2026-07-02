@@ -1,4 +1,4 @@
-"""Orquestração de conversa, recuperação, Claude e ferramentas."""
+"""Orquestração de conversa, recuperação, provider de IA e ferramentas."""
 
 from __future__ import annotations
 
@@ -13,10 +13,17 @@ from sqlalchemy.orm import Session
 from app.crud import crud_ai_chat
 from app.models.ai_chat import Conversation, Organization
 from app.schemas.ai_chat import ChatStreamRequest
-from app.services.ai.claude_client import ClaudeClient, ClaudeConfigurationError
 from app.services.ai.prompts import NO_KNOWLEDGE_RESPONSE, build_system_prompt
+from app.services.ai.provider import (
+    AIFunctionResult,
+    AIProvider,
+    AIProviderRateLimitError,
+    AIProviderUnavailableError,
+    AI_RATE_LIMIT_MESSAGE,
+    create_ai_provider,
+)
 from app.services.ai.retrieval import search_knowledge
-from app.services.ai.tools import CLAUDE_TOOLS, ToolExecutionError, execute_tool
+from app.services.ai.tools import AI_TOOLS, ToolExecutionError, execute_tool
 
 
 class ChatDomainError(ValueError):
@@ -32,9 +39,9 @@ class PreparedChat:
 
 
 class ChatOrchestrator:
-    def __init__(self, db: Session, claude_client: Optional[ClaudeClient] = None) -> None:
+    def __init__(self, db: Session, ai_provider: Optional[AIProvider] = None) -> None:
         self.db = db
-        self.claude_client = claude_client or ClaudeClient()
+        self.ai_provider = ai_provider or create_ai_provider()
 
     def prepare(self, payload: ChatStreamRequest) -> PreparedChat:
         organization = crud_ai_chat.get_organization_by_slug(self.db, payload.organization_slug)
@@ -116,56 +123,71 @@ class ChatOrchestrator:
             yield {"type": "done", "data": {"conversation_id": prepared.conversation.id}}
             return
 
-        try:
-            async for event in self._stream_with_claude(prepared):
-                yield event
-        except ClaudeConfigurationError:
+        if not self.ai_provider.is_configured():
+            crud_ai_chat.log_event(
+                self.db,
+                prepared.organization.id,
+                "ai_demo_mode",
+                {"provider": "gemini", "reason": "missing_api_key"},
+                prepared.conversation.id,
+            )
             async for event in self._stream_demo_response(prepared):
                 yield event
+            return
 
-    async def _stream_with_claude(self, prepared: PreparedChat) -> AsyncIterator[dict[str, Any]]:
+        try:
+            async for event in self._stream_with_provider(prepared):
+                yield event
+        except (AIProviderRateLimitError, AIProviderUnavailableError):
+            async for event in self._stream_provider_limit_response(prepared):
+                yield event
+
+    async def _stream_with_provider(self, prepared: PreparedChat) -> AsyncIterator[dict[str, Any]]:
         system_prompt = build_system_prompt(prepared.organization, prepared.sources)
-        user_messages = [{"role": "user", "content": prepared.payload.message}]
-        initial = await self.claude_client.create_message(
+        initial = await self.ai_provider.generate_with_tools(
             system_prompt=system_prompt,
-            messages=user_messages,
-            tools=CLAUDE_TOOLS,
+            message=prepared.payload.message,
+            tools=AI_TOOLS,
         )
 
-        assistant_blocks, text_parts, tool_uses = self._extract_claude_blocks(initial)
+        tool_actions = []
         tool_results = []
-        for tool_use in tool_uses:
+        for tool_call in initial.tool_calls:
             try:
                 result = execute_tool(
                     self.db,
                     prepared.organization,
                     prepared.conversation,
-                    tool_use["name"],
-                    tool_use["input"],
+                    tool_call.name,
+                    tool_call.arguments,
                 )
             except ToolExecutionError as exc:
                 result = {"status": "rejected", "message": str(exc)}
-            tool_results.append(
+            tool_actions.append(
                 {
-                    "type": "tool_result",
-                    "tool_use_id": tool_use["id"],
-                    "content": json.dumps(result, ensure_ascii=False),
+                    "id": tool_call.id,
+                    "name": tool_call.name,
+                    "input": tool_call.arguments,
+                    "result": result,
                 }
+            )
+            tool_results.append(
+                AIFunctionResult(name=tool_call.name, call_id=tool_call.id, result=result)
             )
 
         if tool_results:
-            messages = [
-                {"role": "user", "content": prepared.payload.message},
-                {"role": "assistant", "content": assistant_blocks},
-                {"role": "user", "content": tool_results},
-            ]
             answer_parts = []
-            async for text in self.claude_client.stream_message(system_prompt, messages):
+            async for text in self.ai_provider.stream_text(
+                system_prompt,
+                prepared.payload.message,
+                previous_interaction_id=initial.interaction_id,
+                function_results=tool_results,
+            ):
                 answer_parts.append(text)
                 yield {"type": "text", "data": {"content": text}}
             answer = "".join(answer_parts).strip()
         else:
-            answer = "".join(text_parts).strip()
+            answer = initial.text.strip()
             async for chunk in self._emit_text(answer):
                 yield chunk
 
@@ -178,11 +200,25 @@ class ChatOrchestrator:
             "assistant",
             answer,
             citations=prepared.sources,
-            tools=tool_uses,
+            tools=tool_actions,
         )
         yield {"type": "sources", "data": {"sources": prepared.sources}}
-        if tool_uses:
-            yield {"type": "actions", "data": {"tools": tool_uses}}
+        if tool_actions:
+            yield {"type": "actions", "data": {"tools": tool_actions}}
+        yield {"type": "done", "data": {"conversation_id": prepared.conversation.id}}
+
+    async def _stream_provider_limit_response(self, prepared: PreparedChat) -> AsyncIterator[dict[str, Any]]:
+        async for chunk in self._emit_text(AI_RATE_LIMIT_MESSAGE):
+            yield chunk
+        crud_ai_chat.create_message(
+            self.db,
+            prepared.conversation.id,
+            "assistant",
+            AI_RATE_LIMIT_MESSAGE,
+            citations=prepared.sources,
+            tools=[],
+        )
+        yield {"type": "sources", "data": {"sources": prepared.sources}}
         yield {"type": "done", "data": {"conversation_id": prepared.conversation.id}}
 
     async def _stream_demo_response(self, prepared: PreparedChat) -> AsyncIterator[dict[str, Any]]:
@@ -215,33 +251,6 @@ class ChatOrchestrator:
                 await asyncio.sleep(0)
         if chunk:
             yield {"type": "text", "data": {"content": " ".join(chunk)}}
-
-    def _extract_claude_blocks(self, message) -> tuple[list[dict[str, Any]], list[str], list[dict[str, Any]]]:
-        assistant_blocks = []
-        text_parts = []
-        tool_uses = []
-        for block in message.content:
-            block_type = getattr(block, "type", None)
-            if block_type == "text":
-                text = getattr(block, "text", "")
-                text_parts.append(text)
-                assistant_blocks.append({"type": "text", "text": text})
-            elif block_type == "tool_use":
-                tool_payload = {
-                    "type": "tool_use",
-                    "id": getattr(block, "id"),
-                    "name": getattr(block, "name"),
-                    "input": getattr(block, "input", {}),
-                }
-                assistant_blocks.append(tool_payload)
-                tool_uses.append(
-                    {
-                        "id": tool_payload["id"],
-                        "name": tool_payload["name"],
-                        "input": tool_payload["input"],
-                    }
-                )
-        return assistant_blocks, text_parts, tool_uses
 
     def _try_direct_action(self, prepared: PreparedChat) -> Optional[dict[str, Any]]:
         message = prepared.payload.message

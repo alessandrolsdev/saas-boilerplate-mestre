@@ -2,7 +2,7 @@
 
 ## Segredos
 
-- `ANTHROPIC_API_KEY` existe apenas no backend.
+- `GEMINI_API_KEY` existe apenas no backend.
 - O frontend usa somente `VITE_API_URL`.
 - `docker-compose.yml` não possui mais `SECRET_KEY` hardcoded.
 - `.env.example` contém placeholders, não credenciais reais.
@@ -39,5 +39,6 @@ O prompt do sistema instrui o modelo a:
 
 - Rate limit em memória não protege ambientes distribuídos.
 - Não há auditoria avançada de mudanças de conhecimento.
-- Não há moderação externa de conteúdo antes da chamada ao Claude.
-- O modo demo local não substitui validação completa com chave real do Claude.
+- Não há moderação externa de conteúdo antes da chamada ao Gemini.
+- O modo demo local não substitui validação completa com chave real do Gemini.
+- O Free Tier da Interactions API possui retenção de interações por tempo limitado e limites de quota; trate alta demanda como condição esperada de operação.

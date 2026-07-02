@@ -73,6 +73,7 @@ python -m venv venv
 # source venv/bin/activate
 
 pip install -r requirements.txt
+# Optional real AI responses: set GEMINI_API_KEY in backend/.env
 # Run migrations (ensure database is initialized)
 # alembic upgrade head 
 

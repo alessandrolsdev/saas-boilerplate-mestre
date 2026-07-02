@@ -5,7 +5,7 @@
 - Backend com migrations aplicadas.
 - Seed executado.
 - Frontend apontando para `VITE_API_URL`.
-- Para respostas reais do Claude, configurar `ANTHROPIC_API_KEY` e `CLAUDE_MODEL`.
+- Para respostas reais do Gemini, configurar `AI_PROVIDER=gemini`, `GEMINI_API_KEY`, `GEMINI_MODEL` e `GEMINI_FALLBACK_MODEL`.
 
 ## Roteiro
 
@@ -42,6 +42,13 @@ FinanceFlow:
 - Quais planos existem?
 - Agendar uma demonstração.
 
-## Comportamento Esperado Sem Claude
+## Comportamento Esperado Sem Chave Gemini
 
-Sem `ANTHROPIC_API_KEY` ou sem `CLAUDE_MODEL`, o backend usa modo demo local e responde apenas com os trechos recuperados. Isso permite demonstrar isolamento multitenant, fontes, conversas e ferramentas sem expor segredo.
+Sem `GEMINI_API_KEY`, o backend usa modo demo local e responde apenas com os trechos recuperados. Isso permite demonstrar isolamento multitenant, fontes, conversas e ferramentas sem expor segredo.
+
+Para validar uma chave real manualmente:
+
+```bash
+cd backend
+python scripts/test_gemini_connection.py
+```

@@ -1,7 +1,18 @@
 import pytest
 
 from app.crud import crud_ai_chat
-from app.services.ai.tools import ToolExecutionError, create_lead, request_human_support, schedule_demo
+from app.services.ai.tools import AI_TOOLS, ToolExecutionError, create_lead, request_human_support, schedule_demo
+
+
+def test_ai_tools_use_gemini_function_declarations():
+    assert {tool["name"] for tool in AI_TOOLS} == {
+        "create_lead",
+        "request_human_support",
+        "schedule_demo",
+    }
+    assert all(tool["type"] == "function" for tool in AI_TOOLS)
+    assert all("parameters" in tool for tool in AI_TOOLS)
+    assert all("input_schema" not in tool for tool in AI_TOOLS)
 
 
 @pytest.fixture()
