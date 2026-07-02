@@ -22,3 +22,15 @@ from app.models.gym_member import GymMember  # noqa
 from app.models.membership_plan import MembershipPlan  # noqa
 from app.models.check_in import CheckIn  # noqa
 from app.models.gym_payment import GymPayment  # noqa
+from app.models.ai_chat import (  # noqa
+    AssistantEvent,
+    Conversation,
+    DemoRequest,
+    HandoffRequest,
+    KnowledgeDocument,
+    KnowledgeSection,
+    Lead,
+    Message,
+    Organization,
+    OrganizationMember,
+)

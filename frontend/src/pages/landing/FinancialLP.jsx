@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import BusinessChatWidget from '@/components/chat/BusinessChatWidget';
 import {
     DollarSign,
     TrendingUp,
@@ -453,6 +454,7 @@ export default function FinancialLP() {
                     </p>
                 </div>
             </footer>
+            <BusinessChatWidget tenant="financeflow" />
         </div>
     );
 }

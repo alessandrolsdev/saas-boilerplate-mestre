@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import BusinessChatWidget from '@/components/chat/BusinessChatWidget';
 import {
     Sparkles,
     Calendar,
@@ -337,6 +338,7 @@ export default function BeautySalonLP() {
             <footer className="bg-gray-900 py-12 text-center text-gray-400">
                 <p className="font-serif">© 2025 BeautyFlow. Elevar a beleza através da tecnologia.</p>
             </footer>
+            <BusinessChatWidget tenant="beautyflow" />
         </div>
     );
 }

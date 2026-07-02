@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import BusinessChatWidget from '@/components/chat/BusinessChatWidget';
 import {
     Dumbbell,
     Zap,
@@ -354,6 +355,7 @@ export default function GymLP() {
             <footer className="bg-zinc-950 py-12 text-center text-zinc-600 border-t border-zinc-800">
                 <p className="font-black uppercase text-sm tracking-widest">© 2025 GymMaster. Powered by Passion.</p>
             </footer>
+            <BusinessChatWidget tenant="gymflow" />
         </div>
     );
 }

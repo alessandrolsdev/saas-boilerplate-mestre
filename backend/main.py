@@ -27,6 +27,18 @@ from app.models.gym_member import GymMember
 from app.models.membership_plan import MembershipPlan
 from app.models.check_in import CheckIn
 from app.models.gym_payment import GymPayment
+from app.models.ai_chat import (
+    AssistantEvent,
+    Conversation,
+    DemoRequest,
+    HandoffRequest,
+    KnowledgeDocument,
+    KnowledgeSection,
+    Lead,
+    Message,
+    Organization,
+    OrganizationMember,
+)
 
 # Import do Scheduler para automações
 from app.automations.scheduler import start_scheduler, shutdown_scheduler
@@ -54,15 +66,9 @@ app = FastAPI(title=settings.PROJECT_NAME, lifespan=lifespan)
 
 # --- CORS ---
 # Configuração de Cross-Origin Resource Sharing para permitir requisições do frontend
-origins = [
-    "http://localhost:5173",
-    "http://localhost:5174",
-    "http://localhost:3000",
-]
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=settings.BACKEND_CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -7,11 +7,12 @@ Cria um usuário administrador padrão e gera um ecossistema simulado de cliente
 import random
 from datetime import datetime, timedelta, timezone
 from app.db.session import SessionLocal, engine
-from app.db.base_class import Base
+from app.db.base import Base
 from app.models.user import User
 from app.models.client import Client
 from app.models.charge import Charge
 from app.core.security import get_password_hash
+from app.services.ai.demo_data import DEMO_KNOWLEDGE_VERSION, seed_demo_knowledge
 
 # Configurações de Simulação
 COMPANIES = [
@@ -127,6 +128,10 @@ def init_db():
 
     db.commit()
     print(f"[SEED] Concluído! {total_clients} clientes e histórico financeiro gerados.")
+
+    print(f"[SEED] Atualizando bases de conhecimento IA ({DEMO_KNOWLEDGE_VERSION})...")
+    seed_demo_knowledge(db)
+    print("[SEED] Bases IA demonstrativas atualizadas.")
     db.close()
 
 if __name__ == "__main__":

@@ -15,6 +15,9 @@ sys.path.append(os.getcwd())
 from app.db.base import Base  # Certifique-se que app.db.base importa todos os seus models (User, Client, Charge)
 
 config = context.config
+config.set_main_option(
+    "sqlalchemy.url", os.getenv("DATABASE_URL", "sqlite:///./sql_app.db")
+)
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 

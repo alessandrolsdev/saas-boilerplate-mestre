@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { Outlet, useNavigate, useLocation } from 'react-router-dom'
 import {
     LayoutDashboard, Users, LogOut, Bell, Search,
-    Menu, PieChart, Calendar, Scissors, Dumbbell,
-    CreditCard, QrCode, CheckCircle2, DollarSign
+    Menu, Calendar, Scissors, Dumbbell,
+    CreditCard, QrCode, CheckCircle2, DollarSign,
+    Bot, MessageSquareText, Database, Settings
 } from 'lucide-react'
 import { useAuth } from '@/stores/useAuth'
 import { cn } from '@/lib/utils'
@@ -20,7 +21,15 @@ export default function MainLayout() {
     const getMenuItems = () => {
         const path = location.pathname;
 
-        if (path.includes('/beauty')) {
+        if (path.includes('/ai')) {
+            return [
+                { icon: Bot, label: 'Dashboard IA', path: '/ai/dashboard' },
+                { icon: MessageSquareText, label: 'Conversas', path: '/ai/conversations' },
+                { icon: Users, label: 'Leads', path: '/ai/leads' },
+                { icon: Database, label: 'Conhecimento', path: '/ai/knowledge' },
+                { icon: Settings, label: 'Configurações', path: '/ai/settings' },
+            ];
+        } else if (path.includes('/beauty')) {
             return [
                 { icon: LayoutDashboard, label: 'Dashboard', path: '/beauty/dashboard' },
                 { icon: Calendar, label: 'Agenda', path: '/beauty/appointments' },
@@ -48,7 +57,17 @@ export default function MainLayout() {
     // Dynamic Theme based on Route
     const getTheme = () => {
         const path = location.pathname;
-        if (path.includes('/beauty')) {
+        if (path.includes('/ai')) {
+            return {
+                name: 'ai',
+                gradient: 'from-cyan-500 to-blue-500',
+                sidebarBorder: 'border-cyan-900/20',
+                activeItem: 'bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/20',
+                ambient: 'bg-cyan-500/10',
+                accent: 'text-cyan-400',
+                logo: <>AI<span className="text-cyan-400">Flow</span></>
+            };
+        } else if (path.includes('/beauty')) {
             return {
                 name: 'beauty',
                 gradient: 'from-rose-500 to-pink-500',

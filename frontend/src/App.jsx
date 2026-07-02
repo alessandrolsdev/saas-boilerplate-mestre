@@ -9,6 +9,7 @@ import { ToastProvider } from './components/ui/Toast'
 import { ThemeProvider } from './components/ui/ThemeToggle'
 import ErrorBoundary from './components/ErrorBoundary'
 import MainLayout from './components/layout/MainLayout'
+import ProtectedRoute from './components/auth/ProtectedRoute'
 
 // Pages & Layouts
 import Login from './pages/Login'
@@ -21,6 +22,11 @@ import GymDashboard from './pages/gym/GymDashboard'
 import FinanceDashboard from './pages/finance/FinanceDashboard'
 import Clients from './pages/finance/Clients'
 import Charges from './pages/finance/Charges'
+import AiDashboard from './pages/ai/AiDashboard'
+import AiConversations from './pages/ai/AiConversations'
+import AiLeads from './pages/ai/AiLeads'
+import AiKnowledge from './pages/ai/AiKnowledge'
+import AiSettings from './pages/ai/AiSettings'
 
 // Landing Pages
 import MasterHome from './pages/landing/MasterHome'
@@ -69,7 +75,7 @@ function AnimatedRoutes() {
         <Route path="/register" element={<Register />} />
 
         {/* Private Routes (Wrapped in MainLayout) */}
-        <Route element={<MainLayout />}>
+        <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
           {/* Main Dashboard */}
           <Route path="/dashboard" element={<Dashboard />} />
 
@@ -90,6 +96,13 @@ function AnimatedRoutes() {
           <Route path="/gym/check-ins" element={<CheckIns />} />
           <Route path="/gym/plans" element={<Plans />} />
           <Route path="/gym/payments" element={<GymPayments />} />
+
+          {/* AI Chatbot Admin */}
+          <Route path="/ai/dashboard" element={<AiDashboard />} />
+          <Route path="/ai/conversations" element={<AiConversations />} />
+          <Route path="/ai/leads" element={<AiLeads />} />
+          <Route path="/ai/knowledge" element={<AiKnowledge />} />
+          <Route path="/ai/settings" element={<AiSettings />} />
         </Route>
 
         {/* Fallback */}
