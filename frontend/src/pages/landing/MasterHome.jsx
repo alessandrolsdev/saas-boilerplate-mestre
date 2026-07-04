@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import BusinessChatWidget from '@/components/chat/BusinessChatWidget';
 import {
   Sparkles,
   Dumbbell,
@@ -812,6 +813,7 @@ export default function MasterHome() {
           <a href="#" className="hover:text-zinc-400 transition-colors">Contato</a>
         </div>
       </footer>
+      <BusinessChatWidget tenant="saasmestre" />
     </div>
   );
 }

@@ -94,6 +94,24 @@ def test_orchestrator_streams_normal_provider_text_and_sse_contract(db_session):
     assert provider.generate_calls[0]["tools"]
 
 
+def test_orchestrator_sanitizes_provider_text_formatting(db_session):
+    provider = FakeAIProvider(initial=AIInteractionResult(text='**Plano Growth** ("R$ 129/mês") disponível.'))
+    orchestrator = ChatOrchestrator(db_session, ai_provider=provider)
+
+    events = asyncio.run(collect_events(
+        orchestrator,
+        {"organization_slug": "beautyflow", "message": "Quais planos a BeautyFlow oferece?"},
+    ))
+
+    text = "".join(event["data"]["content"] for event in events if event["type"] == "text")
+
+    assert text == "Plano Growth R$ 129/mês disponível."
+    assert "*" not in text
+    assert '"' not in text
+    assert "(" not in text
+    assert ")" not in text
+
+
 def test_orchestrator_executes_all_tool_calls_and_returns_function_results(db_session):
     initial = AIInteractionResult(
         text="",

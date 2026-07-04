@@ -7,7 +7,7 @@ import { motion } from 'framer-motion'
 import { useAuth } from '@/stores/useAuth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { LayoutDashboard } from 'lucide-react'
+import { KeyRound, LayoutDashboard } from 'lucide-react'
 
 // Schema de Validação (Senior Pattern)
 const loginSchema = z.object({
@@ -21,9 +21,14 @@ export default function Login() {
     const error = useAuth((state) => state.error)
     const [loading, setLoading] = useState(false)
 
-    const { register, handleSubmit, formState: { errors } } = useForm({
+    const { register, handleSubmit, setValue, formState: { errors } } = useForm({
         resolver: zodResolver(loginSchema)
     })
+
+    const fillDemoCredentials = () => {
+        setValue('email', 'admin@saasmestre.com', { shouldValidate: true })
+        setValue('password', '123456', { shouldValidate: true })
+    }
 
     const onSubmit = async (data) => {
         setLoading(true)
@@ -94,6 +99,18 @@ export default function Login() {
                     <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white" isLoading={loading}>
                         Entrar
                     </Button>
+
+                    <button
+                        type="button"
+                        onClick={fillDemoCredentials}
+                        className="flex w-full items-center justify-center gap-2 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-4 py-3 text-sm font-semibold text-indigo-200 transition-colors hover:bg-indigo-500/20"
+                    >
+                        <KeyRound className="h-4 w-4" />
+                        Preencher acesso de teste
+                    </button>
+                    <p className="text-center text-xs text-slate-500">
+                        Usa admin@saasmestre.com com senha 123456.
+                    </p>
                 </form>
             </motion.div>
         </div>

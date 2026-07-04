@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import BusinessChatWidget from '@/components/chat/BusinessChatWidget';
 import {
     Scale,
     Gavel,
@@ -476,6 +477,7 @@ export default function LegalLP() {
                     </div>
                 </div>
             </footer>
+            <BusinessChatWidget tenant="lexflow" />
         </div>
     );
 }

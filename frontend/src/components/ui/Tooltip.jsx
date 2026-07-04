@@ -28,10 +28,10 @@ export default function Tooltip({ children, content, position = 'top' }) {
 
             {isVisible && (
                 <div className={`absolute z-50 ${positionClasses[position]} animate-in fade-in duration-200`}>
-                    <div className="bg-gray-900 text-white text-sm rounded-lg px-3 py-2 max-w-xs shadow-xl">
+                    <div className="w-72 max-w-[calc(100vw-2rem)] rounded-xl bg-gray-950 px-4 py-3 text-left text-sm leading-relaxed text-white shadow-2xl shadow-black/30 ring-1 ring-white/10">
                         {content}
                         {/* Arrow */}
-                        <div className={`absolute w-2 h-2 bg-gray-900 rotate-45 ${position === 'top' ? 'bottom-[-4px] left-1/2 -translate-x-1/2' :
+                        <div className={`absolute w-2 h-2 bg-gray-950 rotate-45 ${position === 'top' ? 'bottom-[-4px] left-1/2 -translate-x-1/2' :
                                 position === 'bottom' ? 'top-[-4px] left-1/2 -translate-x-1/2' :
                                     position === 'left' ? 'right-[-4px] top-1/2 -translate-y-1/2' :
                                         'left-[-4px] top-1/2 -translate-y-1/2'

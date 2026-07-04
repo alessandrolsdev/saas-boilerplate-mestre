@@ -5,18 +5,17 @@ import {
     Users,
     Activity,
     DollarSign,
-    Calendar,
-    CheckCircle2,
     AlertCircle,
-    Clock,
     Flame,
     Plus,
-    ArrowUpRight,
-    MoreVertical
+    ArrowUpRight
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useState } from 'react';
 
 import AnimatedCard, { AnimatedButton } from '../../components/ui/AnimatedCard';
+import MetricDrilldownModal from '../../components/dashboard/MetricDrilldownModal';
+import { ChartShell, MetricBarChart, MetricDonutChart, MetricLineChart } from '../../components/charts/DashboardCharts';
 import { InfoTooltip } from '../../components/ui/Tooltip';
 
 /**
@@ -26,6 +25,8 @@ import { InfoTooltip } from '../../components/ui/Tooltip';
  * Mostra check-ins em tempo real, membros ativos e métricas de performance.
  */
 export default function GymDashboard() {
+    const [selectedMetric, setSelectedMetric] = useState(null);
+
     // Mock data
     const recentCheckIns = [
         { id: 1, member: 'Carlos Silva', plan: 'Premium', time: '2 min atrás', photo: null, status: 'success' },
@@ -43,7 +44,25 @@ export default function GymDashboard() {
             color: 'text-orange-400',
             bg: 'bg-orange-500/10',
             border: 'hover:border-orange-500/30',
-            trend: '+12% este mês'
+            trend: '+12% este mês',
+            description: 'Conta alunos com plano ativo e pagamento vigente no mock.',
+            drilldown: {
+                kicker: 'Base ativa',
+                title: 'Membros Ativos',
+                description: 'Mostra como o total de alunos ativos é formado por plano e situação de contrato.',
+                gradient: 'from-orange-500 to-red-500',
+                columns: ['Plano', 'Alunos', 'Status'],
+                summary: [
+                    { label: 'Ativos', value: '342' },
+                    { label: 'Premium', value: '156' },
+                    { label: 'VIP', value: '52' },
+                ],
+                rows: [
+                    { name: 'Premium', caption: 'Contrato mensal ativo', value: '156', detail: 'Em dia' },
+                    { name: 'Básico', caption: 'Contrato mensal ativo', value: '134', detail: 'Em dia' },
+                    { name: 'VIP', caption: 'Contrato mensal ativo', value: '52', detail: 'Em dia' },
+                ],
+            }
         },
         {
             label: 'Check-ins Hoje',
@@ -52,7 +71,25 @@ export default function GymDashboard() {
             color: 'text-green-400',
             bg: 'bg-green-500/10',
             border: 'hover:border-green-500/30',
-            trend: 'Pico às 18h'
+            trend: 'Pico às 18h',
+            description: 'Total de entradas liberadas na catraca desde 00:00.',
+            drilldown: {
+                kicker: 'Movimento diário',
+                title: 'Check-ins Hoje',
+                description: 'Detalha entradas por período para identificar picos de uso da academia.',
+                gradient: 'from-green-500 to-emerald-300',
+                columns: ['Período', 'Entradas', 'Observação'],
+                summary: [
+                    { label: 'Hoje', value: '87' },
+                    { label: 'Pico', value: '18h' },
+                    { label: 'Último', value: '2 min' },
+                ],
+                rows: [
+                    { name: 'Manhã', caption: '06h às 11h', value: '29', detail: 'Fluxo normal' },
+                    { name: 'Tarde', caption: '12h às 17h', value: '22', detail: 'Abaixo do pico' },
+                    { name: 'Noite', caption: '18h às 22h', value: '36', detail: 'Maior demanda' },
+                ],
+            }
         },
         {
             label: 'Receita Mensal',
@@ -61,7 +98,26 @@ export default function GymDashboard() {
             color: 'text-blue-400',
             bg: 'bg-blue-500/10',
             border: 'hover:border-blue-500/30',
-            trend: '+5% vs mês anterior'
+            trend: '+5% vs mês anterior',
+            description: 'Soma mensal de mensalidades, produtos e aulas extras já recebidos.',
+            drilldown: {
+                kicker: 'Receita do mês',
+                title: 'Receita Mensal',
+                description: 'Composição da receita recebida no mês por plano e vendas adicionais.',
+                gradient: 'from-blue-500 to-cyan-300',
+                columns: ['Origem', 'Valor', 'Tipo'],
+                summary: [
+                    { label: 'Total', value: 'R$ 48.5k' },
+                    { label: 'Planos', value: 'R$ 44.6k' },
+                    { label: 'Extras', value: 'R$ 3.9k' },
+                ],
+                rows: [
+                    { name: 'Premium', value: 'R$ 28.1k', detail: 'Mensalidade' },
+                    { name: 'Básico', value: 'R$ 16.1k', detail: 'Mensalidade' },
+                    { name: 'VIP', value: 'R$ 10.4k', detail: 'Mensalidade' },
+                    { name: 'Produtos e aulas', value: 'R$ 3.9k', detail: 'Extras' },
+                ],
+            }
         },
         {
             label: 'Vencendo (7 dias)',
@@ -70,7 +126,25 @@ export default function GymDashboard() {
             color: 'text-yellow-400',
             bg: 'bg-yellow-500/10',
             border: 'hover:border-yellow-500/30',
-            trend: 'Ação necessária'
+            trend: 'Ação necessária',
+            description: 'Quantidade de planos com expiração prevista nos próximos 7 dias.',
+            drilldown: {
+                kicker: 'Renovações',
+                title: 'Vencendo em 7 dias',
+                description: 'Lista os grupos que precisam de ação comercial para reduzir churn.',
+                gradient: 'from-yellow-400 to-orange-500',
+                columns: ['Grupo', 'Alunos', 'Ação'],
+                summary: [
+                    { label: 'Vencendo', value: '12' },
+                    { label: 'Premium', value: '6' },
+                    { label: 'Básico', value: '4' },
+                ],
+                rows: [
+                    { name: 'Premium', caption: 'Planos até 7 dias', value: '6', detail: 'Enviar oferta' },
+                    { name: 'Básico', caption: 'Planos até 7 dias', value: '4', detail: 'WhatsApp' },
+                    { name: 'VIP', caption: 'Planos até 7 dias', value: '2', detail: 'Contato humano' },
+                ],
+            }
         }
     ];
 
@@ -79,6 +153,28 @@ export default function GymDashboard() {
         { name: 'Básico', members: 134, revenue: 16080, trend: 'down' },
         { name: 'VIP', members: 52, revenue: 10400, trend: 'up' },
     ];
+
+    const checkInSeries = [
+        { date: '04/02', checkins: 62 },
+        { date: '05/02', checkins: 71 },
+        { date: '06/02', checkins: 84 },
+        { date: '07/02', checkins: 79 },
+        { date: '08/02', checkins: 96 },
+        { date: '09/02', checkins: 88 },
+        { date: '10/02', checkins: 87 },
+    ];
+
+    const planDistribution = topPlans.map((plan) => ({
+        name: plan.name,
+        value: plan.members,
+    }));
+
+    const revenueByPlan = topPlans.map((plan) => ({
+        name: plan.name,
+        revenue: Math.round(plan.revenue / 1000),
+    }));
+
+    const totalActivePlans = topPlans.reduce((total, plan) => total + plan.members, 0);
 
     return (
         <div className="min-h-screen bg-zinc-950 text-white relative overflow-hidden p-8">
@@ -124,23 +220,56 @@ export default function GymDashboard() {
                         <AnimatedCard
                             key={index}
                             delay={index * 0.1}
-                            className={`bg-zinc-900/50 backdrop-blur-xl rounded-2xl p-6 border border-white/5 transition-all group ${stat.border}`}
+                            className={`bg-zinc-900/50 backdrop-blur-xl rounded-2xl p-6 border border-white/5 transition-all group cursor-pointer focus-within:ring-2 focus-within:ring-orange-400/50 ${stat.border}`}
                         >
-                            <div className="flex items-center justify-between mb-4">
-                                <div className={`w-12 h-12 ${stat.bg} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                                    <Icon className={`w-6 h-6 ${stat.color}`} />
+                            <button type="button" onClick={() => setSelectedMetric(stat.drilldown)} className="block w-full text-left">
+                                <div className="flex items-center justify-between mb-4">
+                                    <div className={`w-12 h-12 ${stat.bg} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+                                        <Icon className={`w-6 h-6 ${stat.color}`} />
+                                    </div>
+                                    <InfoTooltip content={`${stat.description} ${stat.trend}.`} />
                                 </div>
-                                <InfoTooltip content={stat.trend} />
-                            </div>
-                            <div className="text-3xl font-black text-white mb-1 tracking-tight">
-                                {stat.value}
-                            </div>
-                            <div className="text-sm text-zinc-400 font-bold uppercase tracking-wide flex items-center gap-2">
-                                {stat.label}
-                            </div>
+                                <div className="text-3xl font-black text-white mb-1 tracking-tight">
+                                    {stat.value}
+                                </div>
+                                <div className="text-sm text-zinc-400 font-bold uppercase tracking-wide flex items-center gap-2">
+                                    {stat.label}
+                                </div>
+                            </button>
                         </AnimatedCard>
                     );
                 })}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8 relative z-10">
+                <ChartShell
+                    title="Check-ins por período"
+                    subtitle="Eixo X por data e eixo Y por liberações diárias"
+                    className="lg:col-span-3 bg-[#15110e]/95 border-orange-500/15"
+                    action={<InfoTooltip content="Mostra a evolução diária de entradas liberadas. Ajuda a identificar picos de horário e demanda operacional." />}
+                >
+                    <MetricLineChart
+                        data={checkInSeries}
+                        valueKey="checkins"
+                        label="Check-ins"
+                        color="#f97316"
+                        fill
+                    />
+                </ChartShell>
+
+                <ChartShell
+                    title="Distribuição de planos"
+                    subtitle="Participação dos planos ativos"
+                    className="lg:col-span-2 bg-[#0e1512]/95 border-emerald-500/15"
+                    action={<InfoTooltip content="Donut calculado pela quantidade de alunos ativos em cada plano." />}
+                >
+                    <MetricDonutChart
+                        data={planDistribution}
+                        colors={['#f97316', '#22c55e', '#38bdf8']}
+                        centerValue={totalActivePlans}
+                        centerLabel="ativos"
+                    />
+                </ChartShell>
             </div>
 
             <div className="grid lg:grid-cols-3 gap-8 relative z-10">
@@ -224,6 +353,20 @@ export default function GymDashboard() {
                         ))}
                     </div>
 
+                    <div className="mt-6 rounded-2xl border border-white/10 bg-black/20 p-4">
+                        <div className="mb-2 flex items-center justify-between">
+                            <div className="text-xs font-black uppercase tracking-[0.2em] text-zinc-500">Receita por plano</div>
+                            <InfoTooltip content="Valores em milhares de reais, considerando mensalidades recebidas no mês atual." />
+                        </div>
+                        <MetricBarChart
+                            data={revenueByPlan}
+                            valueKey="revenue"
+                            label="R$ mil"
+                            color="#38bdf8"
+                            height={180}
+                        />
+                    </div>
+
                     <div className="mt-8 pt-8 border-t border-white/10">
                         <Link to="/gym/plans">
                             <button className="w-full py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-bold uppercase tracking-wide transition-colors flex items-center justify-center gap-2">
@@ -233,6 +376,7 @@ export default function GymDashboard() {
                     </div>
                 </AnimatedCard>
             </div>
+            <MetricDrilldownModal metric={selectedMetric} onClose={() => setSelectedMetric(null)} />
         </div>
     );
 }

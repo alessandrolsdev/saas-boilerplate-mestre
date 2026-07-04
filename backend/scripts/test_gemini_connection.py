@@ -5,10 +5,12 @@ from __future__ import annotations
 import os
 import sys
 
+from dotenv import load_dotenv
 from google import genai
 
 
 def main() -> int:
+    load_dotenv()
     api_key = os.getenv("GEMINI_API_KEY")
     model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
     if not api_key:

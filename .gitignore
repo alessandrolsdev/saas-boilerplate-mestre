@@ -1,6 +1,8 @@
 # Python
 __pycache__/
 *.py[cod]
+.env
+.env.local
 backend/venv/
 backend/.env
 *.sqlite3
@@ -22,6 +24,7 @@ yarn-error.log*
 pnpm-debug.log*
 
 # IDE/OS
+.codex-logs/
 .vscode/
 .idea/
 .DS_Store

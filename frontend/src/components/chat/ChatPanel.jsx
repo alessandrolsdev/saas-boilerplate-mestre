@@ -3,29 +3,33 @@ import { RefreshCcw, Send, WifiOff } from 'lucide-react'
 import ChatActionCard from './ChatActionCard'
 import ChatMessage from './ChatMessage'
 import { streamChat } from '@/services/chatApi'
+import { getPreparedAnswer, getSuggestedQuestions } from '@/config/chatTenants'
 
 function createId() {
     if (window.crypto?.randomUUID) return window.crypto.randomUUID()
     return `${Date.now()}-${Math.random().toString(16).slice(2)}`
 }
 
-export default function ChatPanel({ tenant, onClose }) {
+export default function ChatPanel({ tenant, context = 'public', onClose }) {
+    const welcomeMessage = context === 'admin'
+        ? tenant.adminWelcomeMessage || `Estou no painel ${tenant.product}. Posso interpretar os números demonstrativos desta área e sugerir próximos passos.`
+        : tenant.welcomeMessage
     const [conversationId, setConversationId] = useState(null)
     const [input, setInput] = useState('')
     const [messages, setMessages] = useState([
-        { id: createId(), role: 'assistant', content: tenant.welcomeMessage, sources: [] },
+        { id: createId(), role: 'assistant', content: welcomeMessage, sources: [] },
     ])
     const [isStreaming, setIsStreaming] = useState(false)
     const [error, setError] = useState('')
     const assistantMessageId = useRef(null)
 
-    const suggestedQuestions = useMemo(() => tenant.suggestedQuestions || [], [tenant])
+    const suggestedQuestions = useMemo(() => getSuggestedQuestions(tenant, context), [tenant, context])
 
     const resetConversation = () => {
         setConversationId(null)
         setInput('')
         setError('')
-        setMessages([{ id: createId(), role: 'assistant', content: tenant.welcomeMessage, sources: [] }])
+        setMessages([{ id: createId(), role: 'assistant', content: welcomeMessage, sources: [] }])
     }
 
     const appendAssistantText = (content) => {
@@ -48,6 +52,23 @@ export default function ChatPanel({ tenant, onClose }) {
 
         const userMessage = { id: createId(), role: 'user', content: displayText, sources: [] }
         const assistantMessage = { id: createId(), role: 'assistant', content: '', sources: [] }
+        const preparedAnswer = getPreparedAnswer(tenant, trimmed, context)
+
+        if (preparedAnswer) {
+            setMessages((current) => [
+                ...current,
+                userMessage,
+                {
+                    ...assistantMessage,
+                    content: preparedAnswer.answer,
+                    sources: preparedAnswer.sources || [],
+                },
+            ])
+            setInput('')
+            setError('')
+            return
+        }
+
         assistantMessageId.current = assistantMessage.id
         setMessages((current) => [...current, userMessage, assistantMessage])
         setInput('')
@@ -87,7 +108,7 @@ export default function ChatPanel({ tenant, onClose }) {
     }
 
     return (
-        <section className="fixed bottom-24 right-4 z-[80] flex h-[min(760px,calc(100vh-7rem))] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-white/30 bg-slate-50 shadow-2xl">
+        <section className="fixed bottom-24 right-4 z-[80] flex h-[min(720px,calc(100vh-7rem))] w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-white/30 bg-slate-50 shadow-2xl">
             <header className="flex items-center justify-between px-4 py-3 text-white" style={{ backgroundColor: tenant.color }}>
                 <div>
                     <div className="text-sm font-semibold">{tenant.assistantName}</div>
@@ -108,20 +129,25 @@ export default function ChatPanel({ tenant, onClose }) {
                     <ChatMessage key={message.id} message={message} accentColor={tenant.color} />
                 ))}
 
-                <div className="flex flex-wrap gap-2">
-                    {suggestedQuestions.map((question) => (
-                        <button
-                            key={question}
-                            type="button"
-                            onClick={() => sendMessage(question)}
-                            className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:border-slate-300"
-                        >
-                            {question}
-                        </button>
-                    ))}
-                </div>
-
-                <ChatActionCard accentColor={tenant.color} onAction={handleAction} />
+                {suggestedQuestions.length > 0 && (
+                    <div className="space-y-2">
+                        <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                            Respostas rápidas sem custo de IA
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            {suggestedQuestions.map((question) => (
+                                <button
+                                    key={question}
+                                    type="button"
+                                    onClick={() => sendMessage(question)}
+                                    className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:border-slate-300"
+                                >
+                                    {question}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
 
                 {error && (
                     <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -130,6 +156,8 @@ export default function ChatPanel({ tenant, onClose }) {
                     </div>
                 )}
             </div>
+
+            <ChatActionCard accentColor={tenant.color} onAction={handleAction} />
 
             <form
                 className="flex gap-2 border-t border-slate-200 bg-white p-3"

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import BusinessChatWidget from '@/components/chat/BusinessChatWidget';
 import {
     HardHat,
     ArrowRight,
@@ -454,6 +455,7 @@ export default function ConstructionLP() {
                     </div>
                 </div>
             </footer>
+            <BusinessChatWidget tenant="terraforce" />
         </div>
     );
 }

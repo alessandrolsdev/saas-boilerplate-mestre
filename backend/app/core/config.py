@@ -4,10 +4,11 @@ Configurações da Aplicação.
 Este módulo define as configurações globais da aplicação usando Pydantic BaseSettings.
 As configurações são carregadas de variáveis de ambiente ou de um arquivo .env.
 """
-from typing import Optional
+import json
+from typing import Annotated, Optional
 
 from pydantic import field_validator
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, NoDecode
 
 class Settings(BaseSettings):
     """
@@ -27,10 +28,13 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24
     DATABASE_URL: str = "sqlite:///./sql_app.db"
-    BACKEND_CORS_ORIGINS: list[str] = [
+    BACKEND_CORS_ORIGINS: Annotated[list[str], NoDecode] = [
         "http://localhost:5173",
+        "http://127.0.0.1:5173",
         "http://localhost:5174",
+        "http://127.0.0.1:5174",
         "http://localhost:3000",
+        "http://127.0.0.1:3000",
     ]
     AI_PROVIDER: str = "gemini"
     GEMINI_API_KEY: Optional[str] = None
@@ -45,7 +49,19 @@ class Settings(BaseSettings):
     def parse_cors_origins(cls, value):
         """Aceita lista JSON ou string separada por vírgulas para Docker/.env."""
         if isinstance(value, str):
-            return [origin.strip() for origin in value.split(",") if origin.strip()]
+            raw_value = value.strip()
+            if not raw_value:
+                return []
+            if raw_value.startswith("["):
+                parsed_value = json.loads(raw_value)
+                if not isinstance(parsed_value, list):
+                    raise ValueError("BACKEND_CORS_ORIGINS deve ser uma lista de origens.")
+                return [
+                    str(origin).strip()
+                    for origin in parsed_value
+                    if str(origin).strip()
+                ]
+            return [origin.strip() for origin in raw_value.split(",") if origin.strip()]
         return value
 
     class Config:

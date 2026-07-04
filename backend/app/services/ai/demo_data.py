@@ -185,6 +185,122 @@ DEMO_ORGANIZATIONS = [
             },
         ],
     },
+    {
+        "name": "SaaS Mestre",
+        "slug": "saasmestre",
+        "product_type": "platform",
+        "assistant_name": "Nexus",
+        "assistant_tone": "Consultivo, objetivo e focado em escolher o vertical SaaS correto.",
+        "welcome_message": "Sou o Nexus do SaaS Mestre. Posso comparar produtos, explicar o teste grátis e orientar a escolha do vertical.",
+        "primary_color": "#7C3AED",
+        "sections": [
+            {
+                "section_key": "overview",
+                "title": "Visão geral",
+                "content": "O SaaS Mestre é uma plataforma demonstrativa para criar verticais SaaS com landing pages, dashboards, autenticação, dados mockados e automações de atendimento. A home compara a solução com planilhas e destaca agendamento online, lembretes, dashboard em tempo real, mobile, backup, suporte e relatórios com IA.",
+                "keywords": "saas mestre plataforma verticais dashboard landing automação ia planilhas",
+            },
+            {
+                "section_key": "products",
+                "title": "Produtos verticais",
+                "content": "Os verticais demonstrados incluem BeautyFlow para salões e spas, GymFlow para academias, FinanceFlow para receita recorrente, LexFlow para escritórios jurídicos, TerraForce para obras e BellaPizza para delivery. Todos usam o mesmo núcleo de experiência com tema, dados e assistente adaptados ao nicho.",
+                "keywords": "beautyflow gymflow financeflow lexflow terraforce bellapizza nichos",
+            },
+            {
+                "section_key": "dashboard",
+                "title": "Dados de dashboard",
+                "content": "Os dashboards demonstrativos exibem métricas de operação como MRR, receita total, clientes ativos, cobranças pendentes, agenda do dia, serviços mais vendidos, check-ins, planos e vencimentos. Os dados são mockados para facilitar demonstrações e testes locais.",
+                "keywords": "dashboard mrr receita clientes agenda check-ins mock dados",
+            },
+        ],
+    },
+    {
+        "name": "LexFlow",
+        "slug": "lexflow",
+        "product_type": "legal",
+        "assistant_name": "Lex",
+        "assistant_tone": "Profissional, preciso e cuidadoso com limites jurídicos.",
+        "welcome_message": "Sou o Lex da LexFlow. Posso explicar automação jurídica, prazos, documentos e produtividade.",
+        "primary_color": "#C5A059",
+        "sections": [
+            {
+                "section_key": "overview",
+                "title": "Visão geral",
+                "content": "A LexFlow é uma landing demonstrativa para escritórios jurídicos. O posicionamento enfatiza redução de tarefas administrativas, gestão de processos, organização documental, alertas e dashboards executivos para bancas que querem operar com mais previsibilidade.",
+                "keywords": "jurídico advocacia escritório processos prazos documentos dashboard",
+            },
+            {
+                "section_key": "features",
+                "title": "Funcionalidades",
+                "content": "Funcionalidades citadas: intimações automáticas, gestão documental com IA, busca de informações, alertas, agenda de prazos, organização de processos e indicadores de produtividade. A IA apoia a rotina operacional e não substitui revisão jurídica profissional.",
+                "keywords": "intimações automáticas documentos ia busca alertas prazos produtividade",
+            },
+            {
+                "section_key": "trial",
+                "title": "Teste e implantação",
+                "content": "A chamada final informa teste de 14 dias grátis, sem cartão de crédito, cancelamento livre e suporte em português. Promessas de resultado devem ser tratadas como conteúdo demonstrativo da landing.",
+                "keywords": "teste grátis suporte português cartão implantação",
+            },
+        ],
+    },
+    {
+        "name": "TerraForce",
+        "slug": "terraforce",
+        "product_type": "construction",
+        "assistant_name": "Force",
+        "assistant_tone": "Direto, operacional e orientado a custo de obra.",
+        "welcome_message": "Sou o Force da TerraForce. Posso explicar frota, combustível, manutenção e produtividade de máquinas.",
+        "primary_color": "#FACC15",
+        "sections": [
+            {
+                "section_key": "overview",
+                "title": "Visão geral",
+                "content": "A TerraForce é uma landing demonstrativa para terraplanagem e construção. A proposta é acompanhar equipamentos, obras, custos e produtividade com uma linguagem industrial e foco em decisão operacional.",
+                "keywords": "terraplanagem construção frota máquinas obras produtividade",
+            },
+            {
+                "section_key": "features",
+                "title": "Funcionalidades",
+                "content": "Funcionalidades citadas: rastreio GPS em tempo real, cercas geográficas, histórico de rotas, controle de combustível, consumo por máquina, alertas de anomalia e manutenção preventiva. A landing comunica redução de até 15% no custo de diesel como promessa demonstrativa.",
+                "keywords": "gps cerca geográfica rotas combustível diesel manutenção preventiva",
+            },
+            {
+                "section_key": "deployment",
+                "title": "Implantação",
+                "content": "A CTA informa 15 dias grátis, sem cartão e implantação em 24 horas. Em um uso real, prazo e esforço dependem da frota, conectividade, integrações e qualidade dos dados de equipamentos.",
+                "keywords": "implantação 24 horas teste grátis frota integrações",
+            },
+        ],
+    },
+    {
+        "name": "BellaPizza",
+        "slug": "bellapizza",
+        "product_type": "food",
+        "assistant_name": "Forno",
+        "assistant_tone": "Ágil, simpático e focado em pedido, cardápio e delivery.",
+        "welcome_message": "Sou o Forno da BellaPizza. Posso explicar cardápio, delivery, promoções e pedidos demonstrativos.",
+        "primary_color": "#EF4444",
+        "sections": [
+            {
+                "section_key": "overview",
+                "title": "Visão geral",
+                "content": "A BellaPizza é uma landing demonstrativa para pizzarias e delivery. A página destaca cardápio, pedido online, telefone, endereço, delivery e chamada para cadastro ou pedido.",
+                "keywords": "pizzaria delivery pedido online cardápio telefone endereço",
+            },
+            {
+                "section_key": "menu",
+                "title": "Cardápio",
+                "content": "Sabores exibidos: Margherita, Calabresa, Quatro Queijos, Portuguesa, Frango Catupiry e Pepperoni. A landing também informa mais de 30 sabores disponíveis no cardápio completo.",
+                "keywords": "margherita calabresa quatro queijos portuguesa frango catupiry pepperoni",
+            },
+            {
+                "section_key": "delivery",
+                "title": "Delivery e promoção",
+                "content": "A seção de contato informa delivery grátis para pedidos acima de R$ 60 e cupom PIZZA2025. Também exibe telefone (11) 9 8765-4321 e endereço Rua das Pizzas, 123 como dados demonstrativos.",
+                "keywords": "delivery grátis 60 cupom pizza2025 telefone endereço",
+            },
+        ],
+    },
 ]
 
 

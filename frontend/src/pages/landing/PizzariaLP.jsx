@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import BusinessChatWidget from '@/components/chat/BusinessChatWidget';
 import {
     Pizza,
     Clock,
@@ -279,6 +280,7 @@ export default function PizzariaLP() {
             <footer className="bg-gray-900 py-12 text-center text-gray-400 border-t-4 border-red-500">
                 <p className="font-black uppercase text-sm tracking-widest">© 2025 BellaPizza. Sabor que Aquece o Coração.</p>
             </footer>
+            <BusinessChatWidget tenant="bellapizza" />
         </div>
     );
 }

@@ -4,7 +4,6 @@ import { AnimatePresence } from 'framer-motion'
 
 // Animation Components
 import SmoothScroll from './components/layout/SmoothScroll'
-import ScrollProgress from './components/ui/ScrollProgress'
 import { ToastProvider } from './components/ui/Toast'
 import { ThemeProvider } from './components/ui/ThemeToggle'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -52,7 +51,7 @@ import GymPayments from './pages/gym/GymPayments'
 const queryClient = new QueryClient()
 
 // Animated Routes Wrapper
-function AnimatedRoutes() {
+export function AnimatedRoutes() {
   const location = useLocation();
 
   return (
@@ -80,17 +79,20 @@ function AnimatedRoutes() {
           <Route path="/dashboard" element={<Dashboard />} />
 
           {/* Financial SaaS */}
+          <Route path="/finance" element={<Navigate to="/finance-dashboard" replace />} />
           <Route path="/finance-dashboard" element={<FinanceDashboard />} />
           <Route path="/finance/clients" element={<Clients />} />
           <Route path="/finance/charges" element={<Charges />} />
 
           {/* Beauty SaaS */}
+          <Route path="/beauty" element={<Navigate to="/beauty/dashboard" replace />} />
           <Route path="/beauty/dashboard" element={<BeautyDashboard />} />
           <Route path="/beauty/appointments" element={<Appointments />} />
           <Route path="/beauty/services" element={<Services />} />
           <Route path="/beauty/professionals" element={<Professionals />} />
 
           {/* Gym SaaS */}
+          <Route path="/gym" element={<Navigate to="/gym/dashboard" replace />} />
           <Route path="/gym/dashboard" element={<GymDashboard />} />
           <Route path="/gym/members" element={<Members />} />
           <Route path="/gym/check-ins" element={<CheckIns />} />
@@ -98,6 +100,7 @@ function AnimatedRoutes() {
           <Route path="/gym/payments" element={<GymPayments />} />
 
           {/* AI Chatbot Admin */}
+          <Route path="/ai" element={<Navigate to="/ai/dashboard" replace />} />
           <Route path="/ai/dashboard" element={<AiDashboard />} />
           <Route path="/ai/conversations" element={<AiConversations />} />
           <Route path="/ai/leads" element={<AiLeads />} />
@@ -120,7 +123,6 @@ function App() {
         <ThemeProvider>
           <ToastProvider>
             <BrowserRouter>
-              <ScrollProgress />
               <SmoothScroll />
               <AnimatedRoutes />
             </BrowserRouter>

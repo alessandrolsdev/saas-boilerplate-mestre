@@ -8,12 +8,14 @@ import {
     Clock,
     Star,
     ArrowRight,
-    Plus,
-    CheckCircle2
+    Plus
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useState } from 'react';
 
 import AnimatedCard, { AnimatedButton } from '../../components/ui/AnimatedCard';
+import MetricDrilldownModal from '../../components/dashboard/MetricDrilldownModal';
+import { ChartShell, MetricDonutChart, MetricLineChart } from '../../components/charts/DashboardCharts';
 import { InfoTooltip } from '../../components/ui/Tooltip';
 
 /**
@@ -22,6 +24,8 @@ import { InfoTooltip } from '../../components/ui/Tooltip';
  * Dashboard elegante para salão de beleza com tema rosa/dourado.
  */
 export default function BeautyDashboard() {
+    const [selectedMetric, setSelectedMetric] = useState(null);
+
     // Mock data
     const todayAppointments = [
         { id: 1, time: '09:00', client: 'Maria Silva', service: 'Corte + Escova', professional: 'Ana Costa', status: 'confirmed' },
@@ -37,7 +41,25 @@ export default function BeautyDashboard() {
             icon: DollarSign,
             color: 'text-rose-400',
             bg: 'bg-rose-500/10',
-            border: 'hover:border-rose-500/30'
+            border: 'hover:border-rose-500/30',
+            description: 'Soma dos atendimentos confirmados para hoje, incluindo serviços adicionais.',
+            drilldown: {
+                kicker: 'Receita diária',
+                title: 'Receita Hoje',
+                description: 'Detalha os atendimentos confirmados que formam a receita prevista para o dia.',
+                gradient: 'from-rose-500 to-pink-400',
+                columns: ['Serviço', 'Valor', 'Status'],
+                summary: [
+                    { label: 'Total hoje', value: 'R$ 1.2k' },
+                    { label: 'Confirmados', value: '9' },
+                    { label: 'Ticket médio', value: 'R$ 133' },
+                ],
+                rows: [
+                    { name: 'Corte + Escova', caption: 'Maria Silva', value: 'R$ 180', detail: 'Confirmado' },
+                    { name: 'Coloração', caption: 'Fernanda Lima', value: 'R$ 250', detail: 'Pendente' },
+                    { name: 'Massagem', caption: 'Patricia Alves', value: 'R$ 220', detail: 'Confirmado' },
+                ],
+            }
         },
         {
             label: 'Agendamentos',
@@ -45,7 +67,25 @@ export default function BeautyDashboard() {
             icon: Calendar,
             color: 'text-pink-400',
             bg: 'bg-pink-500/10',
-            border: 'hover:border-pink-500/30'
+            border: 'hover:border-pink-500/30',
+            description: 'Quantidade de horários reservados para o dia, entre confirmados e pendentes.',
+            drilldown: {
+                kicker: 'Agenda do dia',
+                title: 'Agendamentos',
+                description: 'Mostra a distribuição dos horários reservados para o dia.',
+                gradient: 'from-pink-500 to-fuchsia-400',
+                columns: ['Período', 'Horários', 'Status'],
+                summary: [
+                    { label: 'Total', value: '12' },
+                    { label: 'Confirmados', value: '9' },
+                    { label: 'Pendentes', value: '3' },
+                ],
+                rows: [
+                    { name: 'Manhã', caption: '09h às 12h', value: '5', detail: '4 confirmados' },
+                    { name: 'Tarde', caption: '13h às 18h', value: '6', detail: '4 confirmados' },
+                    { name: 'Noite', caption: '18h às 20h', value: '1', detail: 'Confirmado' },
+                ],
+            }
         },
         {
             label: 'Receita Semanal',
@@ -53,7 +93,25 @@ export default function BeautyDashboard() {
             icon: TrendingUp,
             color: 'text-purple-400',
             bg: 'bg-purple-500/10',
-            border: 'hover:border-purple-500/30'
+            border: 'hover:border-purple-500/30',
+            description: 'Total previsto e recebido nos últimos 7 dias do calendário.',
+            drilldown: {
+                kicker: 'Fechamento semanal',
+                title: 'Receita Semanal',
+                description: 'Agrupa receita concluída e previsão de atendimentos confirmados da semana.',
+                gradient: 'from-purple-500 to-violet-300',
+                columns: ['Dia', 'Receita', 'Origem'],
+                summary: [
+                    { label: 'Semana', value: 'R$ 8.9k' },
+                    { label: 'Recebido', value: 'R$ 7.2k' },
+                    { label: 'Previsto', value: 'R$ 1.7k' },
+                ],
+                rows: [
+                    { name: '08/02', value: 'R$ 1.560', detail: 'Recebido' },
+                    { name: '09/02', value: 'R$ 1.280', detail: 'Recebido' },
+                    { name: '10/02', value: 'R$ 1.760', detail: 'Previsto' },
+                ],
+            }
         },
         {
             label: 'Clientes Ativos',
@@ -61,7 +119,25 @@ export default function BeautyDashboard() {
             icon: Users,
             color: 'text-amber-400',
             bg: 'bg-amber-500/10',
-            border: 'hover:border-amber-500/30'
+            border: 'hover:border-amber-500/30',
+            description: 'Clientes com atendimento nos últimos 90 dias ou próximo horário marcado.',
+            drilldown: {
+                kicker: 'Relacionamento',
+                title: 'Clientes Ativos',
+                description: 'Clientes considerados ativos por atendimento recente ou agendamento futuro.',
+                gradient: 'from-amber-400 to-rose-400',
+                columns: ['Segmento', 'Clientes', 'Critério'],
+                summary: [
+                    { label: 'Ativos', value: '247' },
+                    { label: 'Recorrentes', value: '138' },
+                    { label: 'Novos', value: '31' },
+                ],
+                rows: [
+                    { name: 'Recorrentes', value: '138', detail: 'Últimos 90 dias' },
+                    { name: 'Novos', value: '31', detail: 'Primeiro atendimento' },
+                    { name: 'Reativados', value: '78', detail: 'Novo horário marcado' },
+                ],
+            }
         }
     ];
 
@@ -71,11 +147,28 @@ export default function BeautyDashboard() {
         { name: 'Coloração', count: 15, revenue: 3750 },
     ];
 
+    const weeklyRevenue = [
+        { date: '04/02', revenue: 920 },
+        { date: '05/02', revenue: 1180 },
+        { date: '06/02', revenue: 860 },
+        { date: '07/02', revenue: 1340 },
+        { date: '08/02', revenue: 1560 },
+        { date: '09/02', revenue: 1280 },
+        { date: '10/02', revenue: 1760 },
+    ];
+
+    const serviceMix = topServices.map((service) => ({
+        name: service.name,
+        value: service.count,
+    }));
+
+    const totalAppointments = topServices.reduce((total, service) => total + service.count, 0);
+
     return (
-        <div className="min-h-screen bg-slate-950 text-white relative overflow-hidden p-8">
+        <div className="min-h-screen bg-[#130f14] text-white relative overflow-hidden p-8">
             {/* Background Gradients */}
             <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-rose-600/20 rounded-full blur-[120px] pointer-events-none" />
-            <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-pink-600/20 rounded-full blur-[120px] pointer-events-none" />
+            <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-amber-500/10 rounded-full blur-[120px] pointer-events-none" />
 
             {/* Header */}
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
@@ -110,22 +203,56 @@ export default function BeautyDashboard() {
                         <AnimatedCard
                             key={index}
                             delay={index * 0.1}
-                            className={`bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 border border-white/5 transition-all group ${stat.border}`}
+                            className={`bg-slate-900/50 backdrop-blur-xl rounded-2xl p-6 border border-white/5 transition-all group cursor-pointer focus-within:ring-2 focus-within:ring-rose-400/50 ${stat.border}`}
                         >
-                            <div className="flex items-center justify-between mb-4">
-                                <div className={`w-12 h-12 ${stat.bg} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
-                                    <Icon className={`w-6 h-6 ${stat.color}`} />
+                            <button type="button" onClick={() => setSelectedMetric(stat.drilldown)} className="block w-full text-left">
+                                <div className="flex items-center justify-between mb-4">
+                                    <div className={`w-12 h-12 ${stat.bg} rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+                                        <Icon className={`w-6 h-6 ${stat.color}`} />
+                                    </div>
+                                    <InfoTooltip content={stat.description} />
                                 </div>
-                            </div>
-                            <div className="text-3xl font-black text-white mb-1 tracking-tight">
-                                {stat.value}
-                            </div>
-                            <div className="text-sm text-slate-400 font-bold uppercase tracking-wide">
-                                {stat.label}
-                            </div>
+                                <div className="text-3xl font-black text-white mb-1 tracking-tight">
+                                    {stat.value}
+                                </div>
+                                <div className="text-sm text-slate-400 font-bold uppercase tracking-wide">
+                                    {stat.label}
+                                </div>
+                            </button>
                         </AnimatedCard>
                     );
                 })}
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 mb-8 relative z-10">
+                <ChartShell
+                    title="Receita da semana"
+                    subtitle="Eixo X por data e eixo Y em reais"
+                    className="lg:col-span-3 bg-[#211821]/95 border-rose-300/15"
+                    action={<InfoTooltip content="Linha baseada na receita diária dos atendimentos concluídos e confirmados." />}
+                >
+                    <MetricLineChart
+                        data={weeklyRevenue}
+                        valueKey="revenue"
+                        label="Receita"
+                        color="#fb7185"
+                        fill
+                    />
+                </ChartShell>
+
+                <ChartShell
+                    title="Mix de serviços"
+                    subtitle="Agendamentos por categoria"
+                    className="lg:col-span-2 bg-[#201817]/95 border-amber-300/15"
+                    action={<InfoTooltip content="Donut calculado pela quantidade de agendamentos dos serviços mais vendidos." />}
+                >
+                    <MetricDonutChart
+                        data={serviceMix}
+                        colors={['#fb7185', '#f59e0b', '#a78bfa']}
+                        centerValue={totalAppointments}
+                        centerLabel="agenda"
+                    />
+                </ChartShell>
             </div>
 
             <div className="grid lg:grid-cols-3 gap-8 relative z-10">
@@ -208,6 +335,7 @@ export default function BeautyDashboard() {
                     </div>
                 </AnimatedCard>
             </div>
+            <MetricDrilldownModal metric={selectedMetric} onClose={() => setSelectedMetric(null)} />
         </div>
     );
 }

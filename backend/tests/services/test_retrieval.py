@@ -21,3 +21,12 @@ def test_retrieval_returns_four_most_relevant_sections(db_session):
 
     assert len(results) == 4
     assert all({"section_key", "title", "content"}.issubset(result.keys()) for result in results)
+
+
+def test_retrieval_includes_new_landing_chatbot_knowledge(db_session):
+    organization = crud_ai_chat.get_organization_by_slug(db_session, "lexflow")
+
+    results = search_knowledge(db_session, organization.id, "prazos documentos jurídicos", limit=4)
+
+    assert results
+    assert any("prazos" in result["content"].lower() for result in results)

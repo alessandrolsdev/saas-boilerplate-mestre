@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from app.crud import crud_ai_chat
 from app.models.ai_chat import Conversation, Organization
 from app.schemas.ai_chat import ChatStreamRequest
-from app.services.ai.prompts import NO_KNOWLEDGE_RESPONSE, build_system_prompt
+from app.services.ai.prompts import NO_KNOWLEDGE_RESPONSE, build_system_prompt, sanitize_assistant_text
 from app.services.ai.provider import (
     AIFunctionResult,
     AIProvider,
@@ -184,10 +184,11 @@ class ChatOrchestrator:
                 function_results=tool_results,
             ):
                 answer_parts.append(text)
-                yield {"type": "text", "data": {"content": text}}
-            answer = "".join(answer_parts).strip()
+            answer = sanitize_assistant_text("".join(answer_parts))
+            async for chunk in self._emit_text(answer):
+                yield chunk
         else:
-            answer = initial.text.strip()
+            answer = sanitize_assistant_text(initial.text)
             async for chunk in self._emit_text(answer):
                 yield chunk
 

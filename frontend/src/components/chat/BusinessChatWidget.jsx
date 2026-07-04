@@ -3,7 +3,7 @@ import { MessageCircle, X } from 'lucide-react'
 import ChatPanel from './ChatPanel'
 import { chatTenants } from '@/config/chatTenants'
 
-export default function BusinessChatWidget({ tenant: tenantSlug }) {
+export default function BusinessChatWidget({ tenant: tenantSlug, context = 'public' }) {
     const tenant = chatTenants[tenantSlug]
     const [isOpen, setIsOpen] = useState(false)
 
@@ -11,7 +11,7 @@ export default function BusinessChatWidget({ tenant: tenantSlug }) {
 
     return (
         <>
-            {isOpen && <ChatPanel tenant={tenant} onClose={() => setIsOpen(false)} />}
+            {isOpen && <ChatPanel tenant={tenant} context={context} onClose={() => setIsOpen(false)} />}
             <button
                 type="button"
                 onClick={() => setIsOpen((current) => !current)}
