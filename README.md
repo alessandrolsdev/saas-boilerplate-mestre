@@ -1,146 +1,104 @@
-# 🚀 Multi-SaaS Boilerplate Premium
+# SaaS Boilerplate Mestre
 
-> **Your All-in-One Solution for Scaling SaaS Businesses**
+![React](https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Licença](https://img.shields.io/badge/licença-MIT-blue)
 
-A production-ready, multi-tenant SaaS boilerplate designed to launch premium vertical SaaS solutions instantly. Built with modern technologies and best practices for scalability, security, and high conversion.
+Base full stack para começar um SaaS: API em FastAPI, frontend em React e telas prontas para três nichos, no mesmo código.
 
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
-![React](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-61DAFB)
-![Python](https://img.shields.io/badge/Backend-FastAPI-009688)
-![Database](https://img.shields.io/badge/Database-SQLite%2FPostgres-336791)
+**[Ver no ar](https://saas-boilerplate-mestre.vercel.app)**
 
----
+## Estado atual
 
-## 🌟 Key Features
+| Nicho | Telas |
+|---|---|
+| Finanças | Painel, clientes e cobranças |
+| Academia | Painel, membros, planos, pagamentos e check-ins |
+| Beleza | Painel, agenda, profissionais e serviços |
 
-### 🏢 Multi-Vertical Architecture
-Single codebase powering multiple specialized SaaS products:
-- **💅 BeautyFlow**: Complete management for Beauty Salons & Spas.
-- **🏋️ GymMaster**: Member & workout management for Gyms and Fitness Centers.
-- **💼 FinanceFlow**: Recurring revenue & client management for B2B SaaS.
-- **⚖️ LexFlow** (Coming Soon): Practice management for Law Firms.
-- **🚜 TerraForce** (Coming Soon): Heavy equipment & construction management.
+- A API tem rotas de autenticação, clientes, cobranças e painel. Academia e beleza têm modelos no banco, mas ainda não têm rotas próprias.
+- Há landing pages para os três nichos e também para advocacia, construção e pizzaria.
+- Login com JWT e tarefas agendadas com APScheduler.
+- Ainda não há testes automatizados.
 
-### 🎨 Premium "Top 1 Global" Design
-- **Ultra-Modern UI/UX**: Distinct aesthetics for each vertical (Elegant Pink/Gold for Beauty, Brutalist Dark/Orange for Gym, Professional Blue/Green for Finance).
-- **High-Conversion Landing Pages**: Specialized LPs for each niche with optimized copy and calls-to-action.
-- **Responsive & Animated**: Smooth transitions, hover effects, and mobile-first design.
+## Tecnologias
 
-### 🛠️ Core Capabilities
-- **Authentication**: Secure JWT-based auth with Role-Based Access Control (RBAC).
-- **Multi-Tenancy**: Data isolation and management for multiple businesses.
-- **Custom Dashboards**: Specialized views for each industry (Calendar for Salons, Check-ins for Gyms, MRR for Finance).
-- **Interactive Components**: Real-time charts, kanban boards, and dynamic tables.
+- **Frontend:** React 19, Vite 7, Tailwind CSS 4, React Router 7, TanStack Query, Zustand, React Hook Form e Zod
+- **Backend:** FastAPI, SQLAlchemy 2, Alembic, python-jose, Passlib e APScheduler
+- **Banco:** SQLite no Docker Compose; o driver de PostgreSQL já está instalado
+- **Infraestrutura:** Docker Compose e Nginx
 
----
+## Como rodar
 
-## 🏗️ Tech Stack
-
-### Frontend
-- **Framework**: React 18 + Vite
-- **Styling**: TailwindCSS + Lucide Icons + Shadcn/UI (concepts)
-- **State Management**: React Query + Context API
-- **Routing**: React Router v6
-
-### Backend
-- **Framework**: FastAPI (Python 3.10+)
-- **Database**: SQLite (Dev) / PostgreSQL (Prod)
-- **ORM**: SQLAlchemy + Alembic (Migrations)
-- **Authentication**: PyJWT + Passlib
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 18+
-- Python 3.10+
-- Git
-
-### 1. Clone the Repository
 ```bash
 git clone https://github.com/alessandrolsdev/saas-boilerplate-mestre.git
 cd saas-boilerplate-mestre
 ```
 
-### 2. Backend Setup
+### Configuração
+
+O backend não inicia sem estas variáveis. Crie `backend/.env`:
+
+```env
+PROJECT_NAME=SaaS Mestre
+SECRET_KEY=troque-por-uma-chave-longa
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+DATABASE_URL=sqlite:///./sql_app.db
+```
+
+### Com Docker
+
+```bash
+docker compose up -d --build
+```
+
+O `docker-compose.yml` define a própria `SECRET_KEY`, que vale sobre a do `.env`. Troque-a antes de publicar. Aqui o frontend abre em `http://localhost`.
+
+### Sem Docker
+
+Requer Python 3.10 ou superior e Node.js 20.19 ou superior.
+
 ```bash
 cd backend
 python -m venv venv
-# Windows
-.\venv\Scripts\activate
-# Linux/Mac
-# source venv/bin/activate
-
+source venv/bin/activate   # Windows: .\venv\Scripts\activate
 pip install -r requirements.txt
-# Run migrations (ensure database is initialized)
-# alembic upgrade head 
-
-# Start Server
+alembic upgrade head
 uvicorn main:app --reload
 ```
-*Backend runs on: `http://localhost:8000`*
 
-### 3. Frontend Setup
+Em outro terminal:
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-*Frontend runs on: `http://localhost:5173`*
 
----
+A API sobe em `http://localhost:8000` e o frontend em `http://localhost:5173`.
 
-## 📂 Project Structure
+## Estrutura
 
-```
-saas-boilerplate-mestre/
-├── backend/            # FastAPI Application
-│   ├── app/            # Core logic, models, schemas
-│   ├── tests/          # Pytest suites
-│   └── main.py         # Entry point
-│
-├── frontend/           # React Application
-│   ├── src/
-│   │   ├── components/ # Reusable UI components
-│   │   ├── pages/      # Views for Landing Pages & Dashboards
-│   │   │   ├── beauty/ # BeautyFlow specific pages
-│   │   │   ├── gym/    # GymMaster specific pages
-│   │   │   └── finance/# FinanceFlow specific pages
-│   │   └── stores/     # State management
-│
-└── docker-compose.yml  # Deployment configuration
-```
-
----
-
-## 🐳 Deployment (Docker)
-
-This project includes full Docker support for instant deployment.
-
-```bash
-# Build and start all services
-docker-compose up -d --build
+```text
+├── backend/
+│   ├── alembic/        # Migrações
+│   ├── app/
+│   │   ├── api/v1/     # Rotas
+│   │   ├── automations/# Tarefas agendadas
+│   │   ├── core/       # Configuração e segurança
+│   │   ├── crud/
+│   │   ├── models/
+│   │   └── schemas/
+│   └── main.py
+├── frontend/src/
+│   ├── components/
+│   ├── pages/          # beauty, finance, gym e landing
+│   ├── services/       # Chamadas à API
+│   └── stores/
+└── docker-compose.yml
 ```
 
----
+## Licença
 
-## 📄 License
-
-Distributed under the MIT License. See `LICENSE` for more information.
-
----
-
-## 🤝 Contributing
-
-Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
----
-
-**Built with ❤️ for SaaS Founders.**
+MIT. Consulte [LICENSE](LICENSE).
